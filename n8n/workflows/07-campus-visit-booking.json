@@ -1,0 +1,71 @@
+{
+  "name": "07 - Campus Visit Booking",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campus-visit-booking",
+        "authentication": "headerAuth"
+      },
+      "id": "visit-hook",
+      "name": "Authenticated Visit Booking Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json.body.visit_date}}", "operation": "isNotEmpty" },
+            { "value1": "={{$json.body.time_slot}}", "operation": "isNotEmpty" },
+            { "value1": "={{$json.body.phone}}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "id": "validate-visit",
+      "name": "Validate Visit Payload",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/public/visits/book",
+        "sendBody": true,
+        "jsonBody": "={{JSON.stringify($json.body)}}"
+      },
+      "id": "book-visit-api",
+      "name": "Book Visit Slot (No Blind Retry)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": false,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"error\":\"Invalid campus visit payload\"}",
+        "options": { "responseCode": 400 }
+      },
+      "id": "visit-invalid",
+      "name": "Return Validation Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [740, 400]
+    }
+  ],
+  "connections": {
+    "Authenticated Visit Booking Trigger": {
+      "main": [[{ "node": "Validate Visit Payload", "type": "main", "index": 0 }]]
+    },
+    "Validate Visit Payload": {
+      "main": [
+        [{ "node": "Book Visit Slot (No Blind Retry)", "type": "main", "index": 0 }],
+        [{ "node": "Return Validation Error", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

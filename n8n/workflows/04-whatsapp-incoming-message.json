@@ -1,0 +1,69 @@
+{
+  "name": "04 - WhatsApp Incoming Message",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incoming",
+        "authentication": "headerAuth"
+      },
+      "id": "wa-in-hook",
+      "name": "Meta WhatsApp Incoming Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{$env.WHATSAPP_BUSINESS_CONFIG_VERIFIED === 'true'}}", "value2": true }
+          ]
+        }
+      },
+      "id": "check-wa-verified",
+      "name": "Verify Business Config Enabled",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/whatsapp",
+        "sendBody": true,
+        "jsonBody": "={{JSON.stringify($json.body)}}"
+      },
+      "id": "forward-wa",
+      "name": "Forward to Backend WhatsApp Handler",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": false,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"ok\":false,\"status\":\"disabled\",\"reason\":\"WhatsApp not verified\"}",
+        "options": { "responseCode": 503 }
+      },
+      "id": "wa-disabled",
+      "name": "Reject When Unverified",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [740, 400]
+    }
+  ],
+  "connections": {
+    "Meta WhatsApp Incoming Webhook": {
+      "main": [[{ "node": "Verify Business Config Enabled", "type": "main", "index": 0 }]]
+    },
+    "Verify Business Config Enabled": {
+      "main": [
+        [{ "node": "Forward to Backend WhatsApp Handler", "type": "main", "index": 0 }],
+        [{ "node": "Reject When Unverified", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

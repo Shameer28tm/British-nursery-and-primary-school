@@ -1,0 +1,77 @@
+{
+  "name": "02 - AI Chat Processing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-chat-processing",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode"
+      },
+      "id": "webhook-chat",
+      "name": "Authenticated AI Chat Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json.body.message}}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "id": "validate-chat",
+      "name": "Validate Chat Input",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/public/chat",
+        "sendBody": true,
+        "jsonBody": "={\"conversation_id\":\"{{$json.body.conversation_id}}\",\"message\":\"{{$json.body.message}}\",\"language_hint\":\"{{$json.body.language_hint || 'en'}}\"}"
+      },
+      "id": "call-ai-endpoint",
+      "name": "Invoke Server-Side AI Endpoint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": false,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-n8n-signature", "value": "={{$env.N8N_WEBHOOK_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"ai_chat_validation_error\",\"idempotency_key\":\"chat-err-{{$execution.id}}\"}"
+      },
+      "id": "log-failure",
+      "name": "Log Failure Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 400]
+    }
+  ],
+  "connections": {
+    "Authenticated AI Chat Trigger": {
+      "main": [[{ "node": "Validate Chat Input", "type": "main", "index": 0 }]]
+    },
+    "Validate Chat Input": {
+      "main": [
+        [{ "node": "Invoke Server-Side AI Endpoint", "type": "main", "index": 0 }],
+        [{ "node": "Log Failure Notification", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

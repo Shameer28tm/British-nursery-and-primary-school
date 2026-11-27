@@ -1,0 +1,55 @@
+{
+  "name": "09 - Human Handover",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "human-handover",
+        "authentication": "headerAuth"
+      },
+      "id": "handover-hook",
+      "name": "Authenticated Handover Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json.body.parent_name}}", "operation": "isNotEmpty" },
+            { "value1": "={{$json.body.phone}}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "id": "validate-handover",
+      "name": "Validate Handover Request",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/public/handover",
+        "sendBody": true,
+        "jsonBody": "={{JSON.stringify($json.body)}}"
+      },
+      "id": "execute-handover",
+      "name": "Escalate to Staff Queue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": false,
+      "position": [740, 220]
+    }
+  ],
+  "connections": {
+    "Authenticated Handover Webhook": {
+      "main": [[{ "node": "Validate Handover Request", "type": "main", "index": 0 }]]
+    },
+    "Validate Handover Request": {
+      "main": [[{ "node": "Escalate to Staff Queue", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

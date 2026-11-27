@@ -1,0 +1,61 @@
+{
+  "name": "08 - Hot Lead Notification",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hot-lead-notification",
+        "authentication": "headerAuth"
+      },
+      "id": "hot-lead-hook",
+      "name": "Authenticated Priority Lead Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json.body.priority}}", "operation": "equals", "value2": "urgent" }
+          ]
+        }
+      },
+      "id": "check-priority",
+      "name": "Filter High or Urgent Priority",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-n8n-signature", "value": "={{$env.N8N_WEBHOOK_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"hot_lead_notified\",\"lead_id\":\"{{$json.body.lead_id}}\",\"idempotency_key\":\"hot-{{$json.body.lead_id}}\"}"
+      },
+      "id": "log-hot-lead",
+      "name": "Idempotent Hot Lead Alert Log",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "position": [740, 220]
+    }
+  ],
+  "connections": {
+    "Authenticated Priority Lead Trigger": {
+      "main": [[{ "node": "Filter High or Urgent Priority", "type": "main", "index": 0 }]]
+    },
+    "Filter High or Urgent Priority": {
+      "main": [[{ "node": "Idempotent Hot Lead Alert Log", "type": "main", "index": 0 }], []]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

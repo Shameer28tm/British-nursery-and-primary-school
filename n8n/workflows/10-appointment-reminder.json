@@ -1,0 +1,62 @@
+{
+  "name": "10 - Appointment Reminder",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 8 * * *" }] }
+      },
+      "id": "daily-8am-ist",
+      "name": "Daily 8 AM IST Visit Reminder",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.BSAI_API_BASE_URL}}/admin/visits?status=confirmed",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.BSAI_ADMIN_BEARER_TOKEN}}" }
+          ]
+        }
+      },
+      "id": "fetch-confirmed-visits",
+      "name": "Fetch Confirmed Visits",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-n8n-signature", "value": "={{$env.N8N_WEBHOOK_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"appointment_reminder_checked\",\"idempotency_key\":\"appt-rem-{{$execution.id}}\"}"
+      },
+      "id": "log-reminder-check",
+      "name": "Log Reminder Execution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Daily 8 AM IST Visit Reminder": {
+      "main": [[{ "node": "Fetch Confirmed Visits", "type": "main", "index": 0 }]]
+    },
+    "Fetch Confirmed Visits": {
+      "main": [[{ "node": "Log Reminder Execution", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

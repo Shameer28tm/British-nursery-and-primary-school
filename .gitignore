@@ -1,0 +1,54 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.vite/
+frontend/dist/
+backend/dist/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+
+# Local database & demo runtime state
+*.db
+*.sqlite
+*.sqlite3
+backend/.local-demo-store.json
+.supabase/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Testing & coverage
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vitest-cache/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+tmp/
+temp/

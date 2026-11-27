@@ -1,0 +1,62 @@
+{
+  "name": "06 - Scheduled Follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] }
+      },
+      "id": "cron-followup",
+      "name": "Hourly Follow-up Check (IST)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.BSAI_API_BASE_URL}}/admin/followups?status=scheduled",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.BSAI_ADMIN_BEARER_TOKEN}}" }
+          ]
+        }
+      },
+      "id": "fetch-due",
+      "name": "Fetch Scheduled Follow-ups",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-n8n-signature", "value": "={{$env.N8N_WEBHOOK_SECRET}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"scheduled_followup_checked\",\"idempotency_key\":\"fu-check-{{$execution.id}}\"}"
+      },
+      "id": "log-followup-run",
+      "name": "Log Follow-up Run",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Hourly Follow-up Check (IST)": {
+      "main": [[{ "node": "Fetch Scheduled Follow-ups", "type": "main", "index": 0 }]]
+    },
+    "Fetch Scheduled Follow-ups": {
+      "main": [[{ "node": "Log Follow-up Run", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

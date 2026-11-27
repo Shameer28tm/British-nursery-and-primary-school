@@ -1,0 +1,77 @@
+{
+  "name": "05 - WhatsApp Outbound Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-outbound-reply",
+        "authentication": "headerAuth"
+      },
+      "id": "wa-out-hook",
+      "name": "Authenticated Outbound Reply Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            { "value1": "={{$env.WHATSAPP_BUSINESS_CONFIG_VERIFIED === 'true'}}", "value2": true },
+            { "value1": "={{$json.body.opted_in === true && $json.body.suppressed !== true}}", "value2": true }
+          ]
+        }
+      },
+      "id": "guard-consent-and-meta",
+      "name": "Check Consent, Suppression & Verification",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v21.0/={{$env.WHATSAPP_PHONE_NUMBER_ID}}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "=Bearer {{$env.WHATSAPP_ACCESS_TOKEN}}" }
+          ]
+        },
+        "sendBody": true,
+        "jsonBody": "={\"messaging_product\":\"whatsapp\",\"to\":\"{{$json.body.to}}\",\"type\":\"template\",\"template\":{\"name\":\"{{$json.body.template_name}}\",\"language\":{\"code\":\"en\"}}}"
+      },
+      "id": "send-meta-template",
+      "name": "Send Meta Template (No Blind Retry)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": false,
+      "position": [760, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"whatsapp_outbound_suppressed\",\"idempotency_key\":\"wa-sup-{{$json.body.idempotency_key}}\"}"
+      },
+      "id": "log-suppressed",
+      "name": "Log Suppressed Delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [760, 400]
+    }
+  ],
+  "connections": {
+    "Authenticated Outbound Reply Trigger": {
+      "main": [[{ "node": "Check Consent, Suppression & Verification", "type": "main", "index": 0 }]]
+    },
+    "Check Consent, Suppression & Verification": {
+      "main": [
+        [{ "node": "Send Meta Template (No Blind Retry)", "type": "main", "index": 0 }],
+        [{ "node": "Log Suppressed Delivery", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

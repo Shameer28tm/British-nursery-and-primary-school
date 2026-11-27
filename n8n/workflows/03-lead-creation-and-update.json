@@ -1,0 +1,72 @@
+{
+  "name": "03 - Lead Creation and Update",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-upsert",
+        "authentication": "headerAuth"
+      },
+      "id": "webhook-lead",
+      "name": "Authenticated Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            { "value1": "={{$json.body.parent_name}}", "operation": "isNotEmpty" },
+            { "value1": "={{$json.body.phone}}", "operation": "isNotEmpty" }
+          ]
+        }
+      },
+      "id": "validate-lead",
+      "name": "Validate Name and Phone",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/public/enquiries",
+        "sendBody": true,
+        "jsonBody": "={{JSON.stringify($json.body)}}"
+      },
+      "id": "upsert-lead",
+      "name": "Idempotent Lead Upsert (Phone Dedup)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "position": [740, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.BSAI_API_BASE_URL}}/webhooks/n8n/callback",
+        "sendBody": true,
+        "jsonBody": "={\"event_type\":\"lead_upsert_invalid_input\",\"idempotency_key\":\"lead-err-{{$execution.id}}\"}"
+      },
+      "id": "failure-log",
+      "name": "Record Lead Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [740, 400]
+    }
+  ],
+  "connections": {
+    "Authenticated Lead Webhook": {
+      "main": [[{ "node": "Validate Name and Phone", "type": "main", "index": 0 }]]
+    },
+    "Validate Name and Phone": {
+      "main": [
+        [{ "node": "Idempotent Lead Upsert (Phone Dedup)", "type": "main", "index": 0 }],
+        [{ "node": "Record Lead Failure", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" }
+}

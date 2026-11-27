@@ -157,6 +157,95 @@ export function createInitialDemoState(demoAdminEmail: string): DemoStoreState {
         description: 'Upper primary grade listed in public directory.',
       },
     ],
+    directory_facts: [
+      {
+        key: 'school_name',
+        label: 'School Name',
+        value: 'British Nursery & Primary School (Listed as BRITISH NPS EDALAKUDI)',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE 33300202904) & Justdial directory',
+      },
+      {
+        key: 'udise_code',
+        label: 'UDISE School Code',
+        value: '33300202904 (Directory Code: 1018)',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE registry)',
+      },
+      {
+        key: 'address',
+        label: 'Address & PIN Code',
+        value:
+          '53/25 Chanthi Street, Edalakudy, Kottar, Ward-19, Agastheeswaram Block, Nagercoil, Kanniyakumari District, Tamil Nadu - 629002',
+        status: 'directory_reported',
+        source: 'schools.org.in & public directory records',
+      },
+      {
+        key: 'established_year',
+        label: 'Year of Establishment',
+        value: '1990',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE registry)',
+      },
+      {
+        key: 'medium_of_instruction',
+        label: 'Medium of Instruction',
+        value: 'English',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE registry)',
+      },
+      {
+        key: 'school_type',
+        label: 'School Type',
+        value: 'Co-Educational Day School (Non-residential, Urban locality)',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE registry)',
+      },
+      {
+        key: 'classes_offered',
+        label: 'Classes Listed',
+        value: 'Pre-Primary Section (LKG / UKG) & Primary (Class 1 to Class 5)',
+        status: 'directory_reported',
+        source: 'schools.org.in & directory code 1018',
+      },
+      {
+        key: 'head_teacher',
+        label: 'Head Teacher (Directory Listing)',
+        value: 'N. Jeyalekshmi (directory listing — requires confirmation by school office)',
+        status: 'needs_confirmation',
+        source: 'schools.org.in (UDISE registry)',
+      },
+      {
+        key: 'management_info',
+        label: 'Management & Affiliation',
+        value:
+          'Listed as N/A / Others on schools.org.in — official management and board affiliation require school confirmation.',
+        status: 'needs_confirmation',
+        source: 'schools.org.in',
+      },
+      {
+        key: 'infrastructure_snapshot',
+        label: 'Campus & Facilities (Directory Snapshot)',
+        value:
+          'Private building with 7 classrooms, pucca boundary wall, electricity, tap drinking water, separate boys/girls toilets (3 each), playground, library (600 books), and 2 computers (UDISE listing).',
+        status: 'directory_reported',
+        source: 'schools.org.in (UDISE historical sync)',
+      },
+      {
+        key: 'official_contact',
+        label: 'Official Phone & Email',
+        value: 'Information to be confirmed by school administration.',
+        status: 'unverified',
+        source: 'Pending school administration',
+      },
+      {
+        key: 'fee_structure',
+        label: 'Fee Structure & Admission Dates',
+        value: 'Information to be confirmed by school administration.',
+        status: 'unverified',
+        source: 'Pending school administration',
+      },
+    ],
     visit_slots_config: [
       '09:30 AM - 10:15 AM',
       '10:30 AM - 11:15 AM',
@@ -177,10 +266,10 @@ export function createInitialDemoState(demoAdminEmail: string): DemoStoreState {
     {
       id: '10000000-0000-4000-8000-000000000001',
       tenant_id: DEFAULT_TENANT_ID,
-      title: 'School Identity & Location (Directory-Reported)',
+      title: 'School Identity, UDISE Profile & Location (Directory-Reported)',
       category: 'school_profile',
       content:
-        'British Nursery & Primary School (Directory School Code: 1018) is a Nursery & Primary School listed at 53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil, Tamil Nadu, India - 629002. Directory-reported address is pending official confirmation by school administration.',
+        'British Nursery & Primary School (listed as BRITISH NPS EDALAKUDI, UDISE Code: 33300202904, Directory Code: 1018) is located at 53/25 Chanthi Street, Edalakudy, Kottar, Ward-19, Agastheeswaram Block, Nagercoil, Kanniyakumari District, Tamil Nadu - 629002. Directory records report establishment in 1990, Co-Educational Day School status, English medium of instruction, an attached pre-primary section, and Classes 1 to 5. Current-year operational details remain pending confirmation by school management.',
       source_type: 'directory_reported',
       verification_status: 'verified',
       academic_year: null,

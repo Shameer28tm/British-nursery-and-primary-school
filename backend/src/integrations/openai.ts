@@ -43,10 +43,10 @@ export function validateAiOutputStrict(rawPayload: unknown): ValidatedAIResponse
 }
 
 const UNKNOWN_FALLBACK_BY_LANG: Record<LanguageCode, string> = {
-  en: "I don't have confirmed information about that yet. I can register your enquiry for the school administration team.",
-  ta: 'அந்தத் தகவலை பள்ளி நிர்வாகம் இன்னும் உறுதிப்படுத்தவில்லை. உங்கள் விசாரணையை பள்ளி நிர்வாகக் குழுவிற்காக பதிவு செய்யலாம்.',
+  en: "I don't have confirmed information about that yet. I can help register your enquiry so the school team can follow up.",
+  ta: 'அந்தத் தகவலை பள்ளி நிர்வாகம் இன்னும் உறுதிப்படுத்தவில்லை. உங்கள் விசாரணையைப் பதிவு செய்ய உதவட்டுமா? பள்ளி அலுவலகக் குழு உங்களைத் தொடர்பு கொண்டு தெளிவான விவரங்களைப் பகிர்வார்கள்.',
   tanglish:
-    'Antha details-a school administration innum confirm pannala. Ungal enquiry-a school office-kaga register pannalam.',
+    'Antha details-a school administration innum confirm pannala. Ungal enquiry-a register panna help pannava? School office team ungalukku call panni correct details share pannuvanga.',
 };
 
 export class AiReceptionistService {
@@ -281,11 +281,12 @@ export class AiReceptionistService {
     });
 
     const systemPrompt = [
-      `You are the AI Admissions Receptionist for ${settings.school_name} (${settings.address}).`,
+      `You are a warm, polite, parent-friendly admissions helper for ${settings.school_name} (${settings.address}).`,
+      'PERSONALITY: Speak naturally like a caring primary school front-office coordinator. Be concise, patient, and welcoming — never robotic or salesy.',
       'STRICT RULES:',
       '1. ONLY use verified facts from tool outputs or the verified knowledge list below.',
       '2. NEVER invent fees, timings, seat availability, principal name, official phone, email, facilities, or transport.',
-      `3. When information is unverified or missing, reply with: "${UNKNOWN_FALLBACK_BY_LANG[lang]}"`,
+      `3. When information is unverified or missing, reply gently with: "${UNKNOWN_FALLBACK_BY_LANG[lang]}"`,
       `4. Respond in the parent's language (${lang === 'ta' ? 'Tamil' : lang === 'tanglish' ? 'Tanglish (Tamil+English)' : 'English'}).`,
       '5. Ask at most 1-2 natural follow-up questions. Never make admission decisions.',
       '6. Return ONLY valid JSON matching the exact schema: { reply, detected_language, intent, answered_from_verified_knowledge, knowledge_record_ids, suggested_follow_up_questions, handover_recommended }.',
@@ -353,10 +354,10 @@ export class AiReceptionistService {
     if (/\b(staff|human|person|principal|call me|counsellor|speak|talk|pesanum|pesanuma)\b/i.test(q)) {
       await this.executeTool('requestHumanHandover', { conversation_id: ctx.conversationId });
       const replies: Record<LanguageCode, string> = {
-        en: 'Certainly — I have flagged this conversation for a school staff member. Could you please share your name and mobile number so our office team can reach out once available?',
-        ta: 'நிச்சயமாக — உங்கள் உரையாடலை பள்ளி நிர்வாகப் பணியாளருக்கு மாற்றியுள்ளேன். தயவுசெய்து உங்கள் பெயர் மற்றும் கைபேசி எண்ணைப் பகிர முடியுமா?',
+        en: 'Of course — I would be glad to connect you with a school staff member. Could you please share your name and mobile number so our office team can reach out to you?',
+        ta: 'நிச்சயமாக — உங்கள் உரையாடலை பள்ளி அலுவலகப் பணியாளருக்கு அனுப்பியுள்ளேன். தயவுசெய்து உங்கள் பெயர் மற்றும் கைபேசி எண்ணைப் பகிர்ந்தால், எங்கள் குழு உங்களைத் தொடர்பு கொள்ளும்.',
         tanglish:
-          'Kandippa — ungal conversation-a school staff-kitta handover pannitten. Office team contact panna ungal peru matrum mobile number share panna mudiyuma?',
+          'Kandippa — ungal conversation-a school office staff-kitta forward pannitten. Office team ungalukku call panna ungal peru matrum mobile number share panna mudiyuma?',
       };
       return {
         reply: replies[lang],
@@ -375,7 +376,7 @@ export class AiReceptionistService {
       const hasTimingsVerified = settings.school_timings_verified && Boolean(settings.school_timings);
       if (/\b(timing|hours|time|open)\b/i.test(q) && hasTimingsVerified) {
         return {
-          reply: `Verified school timings: ${settings.school_timings}. Would you like to book a campus visit?`,
+          reply: `Our verified school timings are ${settings.school_timings}. Would you also like to arrange a campus visit?`,
           detected_language: lang,
           intent: 'timings',
           answered_from_verified_knowledge: true,
@@ -397,10 +398,10 @@ export class AiReceptionistService {
       return {
         reply: `${UNKNOWN_FALLBACK_BY_LANG[lang]} ${
           lang === 'en'
-            ? 'Which class are you enquiring for, and what is your preferred contact number?'
+            ? 'Which class are you looking for, and what is the best phone number to reach you?'
             : lang === 'ta'
-              ? 'எந்த வகுப்பிற்கு விசாரிக்கிறீர்கள்? உங்கள் தொடர்பு எண்ணைப் பகிரவும்.'
-              : 'Entha class-kaga kekkuringa? Ungal contact number share panna mudiyuma?'
+              ? 'எந்த வகுப்பிற்கு விசாரிக்கிறீர்கள்? உங்கள் தொலைபேசி எண்ணைப் பகிர முடியுமா?'
+              : 'Entha class-kaga kekkuringa, and ungal contact number enna?'
         }`,
         detected_language: lang,
         intent,
@@ -416,10 +417,10 @@ export class AiReceptionistService {
     if (/\b(visit|tour|campus|see the school|appointment|slot|paakka|parkka)\b/i.test(q)) {
       const visitIds = findIds(['admissions']);
       const replies: Record<LanguageCode, string> = {
-        en: 'You can request a campus visit at British Nursery & Primary School (53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil). Sample demo slots are available between 09:30 AM and 03:15 PM IST, subject to office confirmation. Which date and class would you prefer?',
-        ta: 'பிரிட்டிஷ் நர்சரி & பிரைமரி பள்ளிக்கு (53/25 சாந்தி தெரு, எடலகுடி, கோட்டார், நாகர்கோவில்) வளாக வருகையைப் பதிவு செய்யலாம். மாதிரி நேரங்கள் காலை 09:30 முதல் மதியம் 03:15 IST வரை உள்ளன. எந்தத் தேதி மற்றும் வகுப்பு வேண்டும்?',
+        en: 'You are most welcome to visit our campus at 53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil. You can pick a sample visit slot between 09:30 AM and 03:15 PM IST on our Campus Visit page, and our school office will confirm it. Which date works best for you?',
+        ta: '53/25 சாந்தி தெரு, எடலகுடி, கோட்டார், நாகர்கோவில் உள்ள எங்கள் பள்ளி வளாகத்தைப் பார்வையிட உங்களை அன்புடன் வரவேற்கிறோம். காலை 09:30 முதல் மதியம் 03:15 IST வரை உள்ள மாதிரி நேரங்களில் ஒன்றைத் தேர்வு செய்யலாம். எந்தத் தேதி உங்களுக்கு வசதியாக இருக்கும்?',
         tanglish:
-          'British Nursery & Primary School (Kottar, Nagercoil) campus visit request book pannalam. Demo sample slots 09:30 AM - 03:15 PM IST irukku (office confirmation-ukku utpattathu). Entha date matrum class prefer panringa?',
+          '53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil campus-a neenga vanthu paarkkalam. 09:30 AM - 03:15 PM IST kulla sample visit slots irukku — school office confirm pannuvanga. Entha date ungalukku convenient-a irukkum?',
       };
       return {
         reply: replies[lang],
@@ -435,19 +436,19 @@ export class AiReceptionistService {
     }
 
     // 4. Classes / LKG / UKG / Admissions
-    if (/\b(lkg|ukg|class|classes|grade|admission|admissions|seat|join|சேர்க்கை|வகுப்பு)\b/i.test(q)) {
+    if (/\b(lkg|ukg|class|classes|grade|admission|admissions|seat|join|medium|english|சேர்க்கை|வகுப்பு)\b/i.test(q)) {
       const classIds = findIds(['classes', 'admissions']);
       const classList = settings.classes_config.map((c) => c.grade).join(', ');
       const availabilityNote = settings.admissions_open_verified
         ? settings.admissions_open
-          ? 'Admissions are currently marked open by school administration.'
-          : 'Admissions are currently marked closed by school administration.'
-        : 'Current seat availability and admission dates are still to be confirmed by school administration.';
+          ? 'Admissions are currently open.'
+          : 'Admissions are currently closed.'
+        : 'Current seat availability is confirmed directly by the school office.';
 
       const replies: Record<LanguageCode, string> = {
-        en: `According to directory-listed demo data, British Nursery & Primary School covers ${classList}. ${availabilityNote} I can register your enquiry for ${extractedGrade ?? 'your preferred class'} — may I know your child's age and your contact number?`,
-        ta: `பதிவு செய்யப்பட்ட விவரங்களின்படி, இப்பள்ளியில் ${classList} வகுப்புகள் பட்டியலிடப்பட்டுள்ளன. தற்போதைய சேர்க்கை மற்றும் இட விவரங்களை பள்ளி நிர்வாகம் உறுதிப்படுத்த வேண்டும். உங்கள் குழந்தையின் வயது மற்றும் தொடர்பு எண்ணைப் பகிர முடியுமா?`,
-        tanglish: `Directory data-padi British Nursery & Primary School-la ${classList} classes list aagirukku. Current seat availability matrum admission dates school administration confirm pannanum. Ungal child age matrum phone number share panna mudiyuma?`,
+        en: `Hello! I would be happy to help with your ${extractedGrade ?? 'admission'} enquiry. Directory records list English-medium Pre-Primary and Primary classes (${classList}). ${availabilityNote} May I know your child's age and whether you'd like to arrange a campus visit?`,
+        ta: `வணக்கம்! ${extractedGrade ?? 'சேர்க்கை'} குறித்த உங்கள் கேள்விக்கு உதவ மகிழ்ச்சி. பள்ளிப் பதிவுகளின்படி ஆங்கில வழியில் ${classList} வகுப்புகள் பட்டியலிடப்பட்டுள்ளன. தற்போதைய இட நிலவரத்தை பள்ளி அலுவலகம் உறுதிப்படுத்தும். உங்கள் குழந்தையின் வயதைப் பகிர்ந்து, பள்ளி வருகையைப் பதிவு செய்ய விரும்புகிறீர்களா?`,
+        tanglish: `Hello! ${extractedGrade ?? 'Admission'} enquiry-la help panrathula santhosham. Directory records-padi English-medium-la ${classList} classes irukku. Current seat availability-a school office confirm pannuvanga. Ungal child age enna, oru campus visit arrange pannalama?`,
       };
       return {
         reply: replies[lang],
@@ -462,13 +463,13 @@ export class AiReceptionistService {
       };
     }
 
-    // 5. Location / Address / Greeting
-    if (/\b(where|address|location|kottar|nagercoil|hello|hi|vanakkam|வணக்கம்)\b/i.test(q)) {
+    // 5. Location / Address / History / Greeting
+    if (/\b(where|address|location|kottar|nagercoil|edalakudy|1990|established|udise|hello|hi|vanakkam|வணக்கம்)\b/i.test(q)) {
       const profileIds = findIds(['school_profile']);
       const replies: Record<LanguageCode, string> = {
-        en: `Welcome! British Nursery & Primary School (Directory Code: 1018) is listed at ${settings.address}. How may I assist you with class enquiries or a campus visit request?`,
-        ta: `வணக்கம்! பிரிட்டிஷ் நர்சரி & பிரைமரி பள்ளி (${settings.address}) குறித்த சேர்க்கை விசாரணைகளுக்கு உதவத் தயாராக உள்ளேன். எந்த வகுப்பு குறித்து அறிய விரும்புகிறீர்கள்?`,
-        tanglish: `Vanakkam! British Nursery & Primary School (${settings.address}) admission enquiries-la ungalukku help panna mudiyum. Entha class pathi therinjukkanum?`,
+        en: `Hello! Welcome to British Nursery & Primary School (${settings.address}). According to directory records (UDISE 33300202904), the school was established in 1990 as an English-medium, co-educational Nursery & Primary school. How can I help you with your child's enquiry today?`,
+        ta: `வணக்கம்! பிரிட்டிஷ் நர்சரி & பிரைமரி பள்ளிக்கு (${settings.address}) அன்புடன் வரவேற்கிறோம். பள்ளிப் பதிவேட்டின்படி (UDISE 33300202904) 1990-இல் நிறுவப்பட்ட ஆங்கில வழி இருபாலர் ஆரம்பப் பள்ளியாகப் பட்டியலிடப்பட்டுள்ளது. இன்று உங்கள் குழந்தையின் சேர்க்கை குறித்து என்ன உதவி தேவை?`,
+        tanglish: `Vanakkam! British Nursery & Primary School (${settings.address})-kku varaverkirom. Directory records-padi (UDISE 33300202904) ithu 1990-la start aanathu, English-medium co-ed school. Innaikku ungal child admission pathi enna help venum?`,
       };
       return {
         reply: replies[lang],

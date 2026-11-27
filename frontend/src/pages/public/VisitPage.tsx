@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Calendar, CheckCircle2, Clock } from 'lucide-react';
 import { apiRequest, IS_DEMO_MODE } from '../../lib/api';
 import { useToast } from '../../hooks/useToast';
-import { Button, Card, ErrorBanner, VerificationBadge } from '../../components/ui/primitives';
+import { SchoolImage } from '../../components/SchoolImage';
+import { Button, ErrorBanner, VerificationBadge } from '../../components/ui/primitives';
 import { CampusVisit } from '../../types/api';
 
 function tomorrowISO(): string {
@@ -71,25 +72,37 @@ export function VisitPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 space-y-8">
-      <div>
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <VerificationBadge kind={IS_DEMO_MODE ? 'demo_only' : 'officially_verified'} />
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border-b border-cream-200 pb-8">
+        <div className="lg:col-span-7 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <VerificationBadge kind={IS_DEMO_MODE ? 'demo_only' : 'officially_verified'} />
+          </div>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-navy-900">
+            Book a Campus Visit
+          </h1>
+          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            {IS_DEMO_MODE
+              ? 'Choose a sample campus visit time slot in Asia/Kolkata (IST) for British Nursery & Primary School, Edalakudy. Double-booking conflicts are automatically prevented.'
+              : 'Select an available campus visit slot in Asia/Kolkata (IST).'}
+          </p>
         </div>
-        <h1 className="text-3xl font-bold text-slate-900">Book a Campus Visit</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          {IS_DEMO_MODE
-            ? 'Showing clearly labelled sample slots in Asia/Kolkata (IST) for demonstration purposes. Conflicting double bookings are automatically prevented.'
-            : 'Select an available campus visit slot in Asia/Kolkata (IST).'}
-        </p>
+        <div className="lg:col-span-5">
+          <SchoolImage
+            src="/images/playground-campus.jpg"
+            alt="Shaded outdoor junior school campus playground"
+            aspectClassName="aspect-[16/10]"
+            className="rounded-xl border border-cream-200 shadow-sm"
+          />
+        </div>
       </div>
 
       {bookedVisit ? (
-        <Card className="p-6 border-emerald-200 bg-emerald-50 space-y-3">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 sm:p-8 space-y-3">
           <div className="flex items-start gap-3">
             <CheckCircle2 className="h-6 w-6 text-emerald-700 shrink-0 mt-0.5" />
             <div>
-              <h2 className="text-lg font-semibold text-emerald-950">
+              <h2 className="font-serif text-xl font-semibold text-emerald-950">
                 Campus Visit Slot Reserved {IS_DEMO_MODE ? '(DEMO MODE)' : ''}
               </h2>
               <p className="mt-1 text-sm text-emerald-900">
@@ -113,9 +126,9 @@ export function VisitPage() {
               </Button>
             </div>
           </div>
-        </Card>
+        </div>
       ) : (
-        <Card className="p-6">
+        <div className="rounded-2xl border border-cream-200 bg-white p-6 sm:p-8 shadow-sm">
           <form onSubmit={handleBook} className="space-y-6">
             {errorMsg && <ErrorBanner message={errorMsg} />}
 
@@ -181,7 +194,7 @@ export function VisitPage() {
                         ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed line-through'
                         : selectedSlot === s.time_slot
                           ? 'border-navy-900 bg-navy-900 text-white'
-                          : 'border-slate-300 bg-white text-slate-800 hover:border-brand-500'
+                          : 'border-slate-300 bg-white text-slate-800 hover:border-navy-700'
                     }`}
                   >
                     <div>{s.time_slot}</div>
@@ -237,7 +250,7 @@ export function VisitPage() {
               {submitting ? 'Booking...' : 'Confirm Campus Visit Slot'}
             </Button>
           </form>
-        </Card>
+        </div>
       )}
     </div>
   );

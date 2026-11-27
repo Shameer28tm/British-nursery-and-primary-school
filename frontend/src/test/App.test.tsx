@@ -59,14 +59,18 @@ describe('British School AI Public UI Components', () => {
     );
   });
 
-  it('renders HomePage hero heading and directory-reported location accurately', async () => {
+  it('renders HomePage hero heading, illustrative image label, and directory-reported location', async () => {
     renderWithProviders(<HomePage />);
+    expect(
+      screen.getByRole('heading', { name: /Building a Strong Foundation for Every Child/i }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /Welcome to British Nursery & Primary School/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Discover a supportive learning environment for young learners/i),
     ).toBeInTheDocument();
+    expect(screen.getAllByText('Illustrative educational image').length).toBeGreaterThanOrEqual(1);
     expect(
       await screen.findByText(/53\/25 Chanthi Street, Edalakudy, Kottar, Nagercoil/i),
     ).toBeInTheDocument();
@@ -83,7 +87,7 @@ describe('British School AI Public UI Components', () => {
     renderWithProviders(<FloatingAiWidget />);
     const openBtn = screen.getByRole('button', { name: /Open AI Admissions Assistant/i });
     await user.click(openBtn);
-    expect(screen.getByText('AI Admissions Receptionist')).toBeInTheDocument();
+    expect(screen.getByText('Admissions Desk Helper')).toBeInTheDocument();
     const closeBtn = screen.getByRole('button', { name: /Close AI assistant widget/i });
     await user.click(closeBtn);
     expect(

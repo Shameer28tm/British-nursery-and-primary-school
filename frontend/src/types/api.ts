@@ -27,6 +27,20 @@ export interface StaffProfile {
   is_active: boolean;
 }
 
+export type FactStatus =
+  | 'verified'
+  | 'directory_reported'
+  | 'unverified'
+  | 'needs_confirmation';
+
+export interface DirectoryFactItem {
+  key: string;
+  label: string;
+  value: string;
+  status: FactStatus;
+  source: string;
+}
+
 export interface ClassConfigItem {
   grade: string;
   label: string;
@@ -65,6 +79,7 @@ export interface PublicSchoolProfile {
   management_info: string | null;
   management_info_verified: boolean;
   classes_config: ClassConfigItem[];
+  directory_facts?: DirectoryFactItem[];
 }
 
 export interface SchoolSettings extends PublicSchoolProfile {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { GraduationCap, Menu, Shield, X } from 'lucide-react';
+import { BookOpen, MapPin, Menu, Shield, X } from 'lucide-react';
 import { IS_DEMO_MODE } from '../lib/api';
 import { FloatingAiWidget } from '../components/FloatingAiWidget';
 
@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { to: '/admissions', label: 'Admissions' },
   { to: '/facilities', label: 'Facilities' },
   { to: '/visit', label: 'Campus Visit' },
-  { to: '/assistant', label: 'AI Assistant' },
+  { to: '/assistant', label: 'Parent Helper' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -19,26 +19,26 @@ export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-cream-50 text-slate-900">
       {IS_DEMO_MODE && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-1.5 text-center text-xs text-amber-900">
-          <span className="font-semibold">DEMO MODE:</span> Interactive admissions showcase with
-          directory-reported school identity and synthetic sample data. No external messages are sent.
+        <div className="bg-amber-50 border-b border-amber-200/80 px-4 py-1.5 text-center text-xs text-amber-950">
+          <span className="font-semibold">Demo Showcase:</span> Directory-reported school profile
+          with synthetic enquiry data. Unverified policies await school confirmation.
         </div>
       )}
 
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-cream-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-navy-900 text-white">
-              <GraduationCap className="h-5 w-5" />
+          <Link to="/" className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-900 text-cream-50">
+              <BookOpen className="h-5 w-5" />
             </div>
-            <div>
-              <span className="block text-sm font-bold text-navy-900 leading-tight">
+            <div className="min-w-0">
+              <span className="block truncate font-serif text-base font-semibold text-navy-900 leading-tight">
                 British Nursery &amp; Primary School
               </span>
-              <span className="block text-[11px] text-slate-500">
-                Kottar, Nagercoil · AI Admissions Demo
+              <span className="block truncate text-[11px] text-slate-500">
+                Edalakudy, Kottar · Nagercoil 629002
               </span>
             </div>
           </Link>
@@ -52,8 +52,8 @@ export function PublicLayout() {
                 className={({ isActive }) =>
                   `rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-brand-50 text-brand-700'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-cream-100 text-navy-900 underline decoration-amber-600 decoration-2 underline-offset-8'
+                      : 'text-slate-600 hover:bg-cream-50 hover:text-navy-900'
                   }`
                 }
               >
@@ -62,18 +62,18 @@ export function PublicLayout() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/admin/login"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-cream-50"
             >
               <Shield className="h-3.5 w-3.5 text-navy-900" />
-              Admin Portal
+              Staff Login
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="lg:hidden rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+              className="lg:hidden rounded-md p-2 text-slate-700 hover:bg-cream-100"
               aria-label="Toggle navigation menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -82,7 +82,7 @@ export function PublicLayout() {
         </div>
 
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+          <div className="lg:hidden border-t border-cream-200 bg-white px-4 py-3 space-y-1">
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
@@ -90,8 +90,8 @@ export function PublicLayout() {
                 end={item.to === '/'}
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
-                  `block rounded-lg px-3 py-2 text-sm font-medium ${
-                    isActive ? 'bg-brand-50 text-brand-700' : 'text-slate-700 hover:bg-slate-100'
+                  `block rounded-md px-3 py-2 text-sm font-medium ${
+                    isActive ? 'bg-cream-100 text-navy-900' : 'text-slate-700 hover:bg-cream-50'
                   }`
                 }
               >
@@ -101,10 +101,10 @@ export function PublicLayout() {
             <Link
               to="/admin/login"
               onClick={() => setMobileOpen(false)}
-              className="mt-2 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-navy-900"
+              className="mt-2 flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-navy-900"
             >
               <Shield className="h-4 w-4" />
-              Admin Portal
+              Staff Login
             </Link>
           </div>
         )}
@@ -114,46 +114,54 @@ export function PublicLayout() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-navy-950 text-slate-300">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div>
-              <h3 className="text-sm font-semibold text-white">
+      <footer className="border-t border-navy-800 bg-navy-950 text-slate-300">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-5 space-y-2">
+              <h3 className="font-serif text-base font-semibold text-white">
                 British Nursery &amp; Primary School
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-400">
-                53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil, Tamil Nadu, India - 629002
+              <p className="flex items-start gap-2 text-xs leading-relaxed text-slate-400">
+                <MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0 text-amber-400" />
+                <span>
+                  53/25 Chanthi Street, Edalakudy, Kottar, Nagercoil, Kanniyakumari District,
+                  Tamil Nadu - 629002
+                </span>
               </p>
-              <p className="mt-1 text-xs text-slate-400">
-                Directory Code: 1018 · Nursery &amp; Primary School (Directory-reported)
+              <p className="text-xs text-slate-400">
+                UDISE Code: 33300202904 · Directory Code: 1018 (Directory-reported)
               </p>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-white">Public Pages</h3>
-              <ul className="mt-2 grid grid-cols-2 gap-1.5 text-xs">
-                <li><Link to="/about" className="hover:text-white">About</Link></li>
-                <li><Link to="/classes" className="hover:text-white">Classes</Link></li>
-                <li><Link to="/admissions" className="hover:text-white">Admissions</Link></li>
+            <div className="md:col-span-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Explore School
+              </h3>
+              <ul className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <li><Link to="/about" className="hover:text-white">About School</Link></li>
+                <li><Link to="/classes" className="hover:text-white">Classes (LKG–Class 5)</Link></li>
+                <li><Link to="/admissions" className="hover:text-white">Admissions Enquiry</Link></li>
+                <li><Link to="/facilities" className="hover:text-white">Campus &amp; Facilities</Link></li>
                 <li><Link to="/visit" className="hover:text-white">Book a Campus Visit</Link></li>
-                <li><Link to="/assistant" className="hover:text-white">AI Admission Assistant</Link></li>
                 <li><Link to="/privacy" className="hover:text-white">Privacy Notice</Link></li>
               </ul>
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-white">Administration &amp; Verification</h3>
-              <p className="mt-2 text-xs text-slate-400">
+            <div className="md:col-span-3 space-y-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                School Office
+              </h3>
+              <p className="text-xs text-slate-400">
                 Phone &amp; Email: To be confirmed by school administration.
               </p>
               <Link
                 to="/admin/login"
-                className="mt-3 inline-block text-xs font-medium text-brand-200 hover:text-white underline"
+                className="inline-block pt-1 text-xs font-medium text-amber-300 hover:text-white underline underline-offset-4"
               >
-                Staff &amp; Administration Dashboard
+                Staff &amp; Admissions Dashboard
               </Link>
             </div>
           </div>
 
-          <div className="mt-8 border-t border-navy-800 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="mt-10 border-t border-navy-800 pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
             <p>Independent AI admissions demonstration — pending school authorization.</p>
             <p>Timezone: Asia/Kolkata (IST)</p>
           </div>

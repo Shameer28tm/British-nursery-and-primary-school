@@ -59,18 +59,25 @@ export function Card({
 export function VerificationBadge({
   kind,
 }: {
-  kind: 'directory_reported' | 'demo_only' | 'awaiting_verification' | 'officially_verified';
+  kind:
+    | 'directory_reported'
+    | 'demo_only'
+    | 'awaiting_verification'
+    | 'needs_confirmation'
+    | 'officially_verified';
 }) {
   const styles = {
     directory_reported: 'bg-sky-50 text-sky-800 border-sky-200',
     demo_only: 'bg-amber-50 text-amber-800 border-amber-200',
     awaiting_verification: 'bg-slate-100 text-slate-700 border-slate-300',
+    needs_confirmation: 'bg-orange-50 text-orange-800 border-orange-200',
     officially_verified: 'bg-emerald-50 text-emerald-800 border-emerald-200',
   };
   const labels = {
     directory_reported: 'Directory-reported',
     demo_only: 'Demo-only',
     awaiting_verification: 'Awaiting school verification',
+    needs_confirmation: 'Needs confirmation',
     officially_verified: 'Officially verified',
   };
 

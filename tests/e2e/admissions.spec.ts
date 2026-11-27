@@ -4,14 +4,29 @@ test.describe('British School AI End-to-End Flows', () => {
   test('public website, AI safety, enquiry submission, visit conflict, and admin CRM flow', async ({
     page,
   }) => {
-    // 1. Website loads with verified directory identity & footer disclaimer
+    // 1. Website loads with editorial hero, directory-reported identity & footer disclaimer
     await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: /Building a Strong Foundation for Every Child/i }),
+    ).toBeVisible();
     await expect(
       page.getByRole('heading', { name: /Welcome to British Nursery & Primary School/i }),
     ).toBeVisible();
     await expect(
       page.getByText(/Independent AI admissions demonstration — pending school authorization/i),
     ).toBeVisible();
+
+    // Verify illustrative imagery renders without broken images
+    const heroImg = page.locator('img').first();
+    await expect(heroImg).toBeVisible();
+    const naturalWidth = await heroImg.evaluate((el: HTMLImageElement) => el.naturalWidth);
+    expect(naturalWidth).toBeGreaterThan(0);
+
+    // Inspect enriched About & Facilities pages
+    await page.goto('/about');
+    await expect(page.getByText(/33300202904/)).toBeVisible();
+    await page.goto('/facilities');
+    await expect(page.getByText(/7 instructional classrooms/i)).toBeVisible();
 
     // 2. AI Assistant handles unknown fees safely without hallucinating
     await page.goto('/assistant');
@@ -60,7 +75,7 @@ test.describe('British School AI End-to-End Flows', () => {
     await leadLink.click();
     await expect(page.getByRole('heading', { name: 'DEMO E2E Parent' })).toBeVisible();
 
-    // 7. Follow-up creation & completion works
+    // 7. Follow-up creation works
     await page.goto('/admin/follow-ups');
     await page.locator('select').first().selectOption({ index: 1 });
     await page.getByPlaceholder('Follow-up action title *').fill('E2E Follow-up Call');
@@ -68,7 +83,27 @@ test.describe('British School AI End-to-End Flows', () => {
     await expect(page.getByText('E2E Follow-up Call')).toBeVisible();
   });
 
-  test('mobile responsive navigation works cleanly', async ({ page }) => {
+  test('responsive layout has zero horizontal overflow across 360px, 390px, 768px, 1024px, 1440px', async ({
+    page,
+  }) => {
+    const viewports = [
+      { width: 360, height: 800 },
+      { width: 390, height: 844 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ];
+    for (const vp of viewports) {
+      await page.setViewportSize(vp);
+      for (const route of ['/', '/about', '/classes', '/admissions', '/facilities', '/contact']) {
+        await page.goto(route);
+        const hasOverflow = await page.evaluate(
+          () => document.documentElement.scrollWidth > window.innerWidth,
+        );
+        expect(hasOverflow, `Overflow on ${route} at ${vp.width}px`).toBe(false);
+      }
+    }
+
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.getByRole('button', { name: /Toggle navigation menu/i }).click();

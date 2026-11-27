@@ -57,6 +57,7 @@ export function createPublicRouter(
           management_info: settings.management_info_verified ? settings.management_info : null,
           management_info_verified: settings.management_info_verified,
           classes_config: settings.classes_config,
+          directory_facts: settings.directory_facts,
         },
         verified_knowledge_count: verifiedKnowledge.length,
       });

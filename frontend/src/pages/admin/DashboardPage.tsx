@@ -60,9 +60,11 @@ export function DashboardPage() {
       {/* KPI Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         {kpis.map((k) => (
-          <Card key={k.label} className="p-4">
-            <p className="text-xs font-medium text-slate-500">{k.label}</p>
-            <p className="mt-1.5 text-2xl font-bold text-navy-900">{k.value}</p>
+          <Card key={k.label} className="p-4 border-slate-200/90">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              {k.label}
+            </p>
+            <p className="mt-1.5 text-2xl font-bold tabular-nums text-navy-900">{k.value}</p>
           </Card>
         ))}
       </div>
